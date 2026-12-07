@@ -325,7 +325,6 @@ public class FVacunas extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_BBorrarActionPerformed
 
-    // Si la conexión se cayó (por ejemplo, se reinició MySQL con el programa abierto) se vuelve a abrir
     private boolean asegurarConexion() {
         try {
             if (cnx.con != null && !cnx.con.isClosed() && cnx.con.isValid(2)) {
