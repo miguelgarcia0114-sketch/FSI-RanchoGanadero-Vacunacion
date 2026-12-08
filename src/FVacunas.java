@@ -32,9 +32,7 @@ public class FVacunas extends javax.swing.JFrame {
 
     // habilita los botones según el rol del usuario
     private void permisos() {
-        if (rol == 2) {
-            BBorrar.setEnabled(false);
-        } else if (rol == 3) {
+ if (rol == 3) {
             BRegistrar.setEnabled(false);
             BActualizar.setEnabled(false);
             BBorrar.setEnabled(false);
