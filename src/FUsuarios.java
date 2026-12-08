@@ -1,28 +1,37 @@
 
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 public class FUsuarios extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FUsuarios.class.getName());
 
-    String todos = "SELECT nombre, nombre_rol AS rol FROM personal";
+    String todos = "SELECT * FROM personal WHERE nombre_rol != 'Administrador'";
     String roles = "SELECT nombre_rol FROM roles";
 
+    String database = "vacunacion_rancho";
+
     Conexion2 cnx = new Conexion2();
+    UsuarioDAO user = new UsuarioDAO();
 
     public FUsuarios() {
         initComponents();
         TB.setFloatable(false);
         TB2.setFloatable(false);
-        this.setLocationRelativeTo(this);
+        setLocationRelativeTo(this);
+        setResizable(false);
 
-        if (cnx.conectar("127.0.0.1", "vacunacion_rancho", "root", "") == 1) {
+        if (cnx.conectar("127.0.0.1", database, "root", "") == 1) {
             cnx.entablar(todos, TConsulta);
             cnx.seleccionar(roles, CBRol);
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo conectar a la BD.");
             System.exit(0);
         }
+    }
+    
+    public void obtenerUsuario(String user) {
+        LUser.setText(user);
     }
 
     /**
@@ -61,11 +70,14 @@ public class FUsuarios extends javax.swing.JFrame {
         TB2 = new javax.swing.JToolBar();
         jLabel10 = new javax.swing.JLabel();
         jLabel17 = new javax.swing.JLabel();
-        jLabel15 = new javax.swing.JLabel();
+        LUser = new javax.swing.JLabel();
         jLabel18 = new javax.swing.JLabel();
         jLabel19 = new javax.swing.JLabel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        BRegistrar = new javax.swing.JButton();
+        BActualizar = new javax.swing.JButton();
+        BEliminar = new javax.swing.JButton();
+        jLabel20 = new javax.swing.JLabel();
+        LID = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Registrar Usuarios");
@@ -89,6 +101,11 @@ public class FUsuarios extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        TConsulta.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                TConsultaMousePressed(evt);
+            }
+        });
         jScrollPane1.setViewportView(TConsulta);
 
         jLabel13.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -152,10 +169,10 @@ public class FUsuarios extends javax.swing.JFrame {
         jLabel17.setText("    ");
         TB2.add(jLabel17);
 
-        jLabel15.setFont(new java.awt.Font("Times New Roman", 3, 14)); // NOI18N
-        jLabel15.setForeground(new java.awt.Color(255, 204, 0));
-        jLabel15.setText("$nombre_usuario");
-        TB2.add(jLabel15);
+        LUser.setFont(new java.awt.Font("Times New Roman", 3, 14)); // NOI18N
+        LUser.setForeground(new java.awt.Color(255, 204, 0));
+        LUser.setText("$nombre_usuario");
+        TB2.add(LUser);
 
         jLabel18.setText("                              ");
         TB2.add(jLabel18);
@@ -163,16 +180,38 @@ public class FUsuarios extends javax.swing.JFrame {
         jLabel19.setText("    ");
         TB2.add(jLabel19);
 
-        jButton1.setText("REGISTRAR");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
-        TB2.add(jButton1);
+        BRegistrar.setBackground(new java.awt.Color(0, 0, 0));
+        BRegistrar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        BRegistrar.setForeground(new java.awt.Color(255, 255, 255));
+        BRegistrar.setText("REGISTRAR");
+        BRegistrar.addActionListener(this::BRegistrarActionPerformed);
+        TB2.add(BRegistrar);
 
-        jButton2.setText("ELIMINAR");
-        jButton2.setFocusable(false);
-        jButton2.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        jButton2.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        jButton2.addActionListener(this::jButton2ActionPerformed);
-        TB2.add(jButton2);
+        BActualizar.setBackground(new java.awt.Color(0, 0, 0));
+        BActualizar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        BActualizar.setForeground(new java.awt.Color(255, 255, 255));
+        BActualizar.setText("ACTUALIZAR");
+        BActualizar.setFocusable(false);
+        BActualizar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BActualizar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BActualizar.addActionListener(this::BActualizarActionPerformed);
+        TB2.add(BActualizar);
+
+        BEliminar.setBackground(new java.awt.Color(0, 0, 0));
+        BEliminar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        BEliminar.setForeground(new java.awt.Color(255, 255, 255));
+        BEliminar.setText("ELIMINAR");
+        BEliminar.setFocusable(false);
+        BEliminar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BEliminar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BEliminar.addActionListener(this::BEliminarActionPerformed);
+        TB2.add(BEliminar);
+
+        jLabel20.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel20.setText("ID:");
+
+        LID.setForeground(new java.awt.Color(102, 102, 102));
+        LID.setText("Selecciona un usuario");
 
         javax.swing.GroupLayout PUsuariosLayout = new javax.swing.GroupLayout(PUsuarios);
         PUsuarios.setLayout(PUsuariosLayout);
@@ -189,7 +228,12 @@ public class FUsuarios extends javax.swing.JFrame {
                         .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(TNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(PUsuariosLayout.createSequentialGroup()
+                                .addComponent(TNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jLabel20, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(LID, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                 .addComponent(TUsuario, javax.swing.GroupLayout.Alignment.LEADING)
@@ -218,7 +262,11 @@ public class FUsuarios extends javax.swing.JFrame {
                     .addGroup(PUsuariosLayout.createSequentialGroup()
                         .addComponent(jLabel9)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(TNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(TNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(jLabel20)
+                                .addComponent(LID, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel11)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -254,13 +302,101 @@ public class FUsuarios extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton1ActionPerformed
+    private void BRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BRegistrarActionPerformed
+        try {
+            String nombre = TNombre.getText();
+            String usuario = TUsuario.getText();
+            String contrasena = new String(TContrasena.getPassword());
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+            if (nombre.isBlank() || usuario.isBlank() || contrasena.isBlank()) {
+                JOptionPane.showMessageDialog(this, "Debes llenar todos los campos");
+                return;
+            }
+
+            int rol = CBRol.getSelectedIndex() + 1;
+
+            if (user.conectar(database) && user.insertar(nombre, usuario, contrasena, rol, "activo")) {
+                user.desconectar();
+                cleanForm();
+                cnx.entablar(todos, TConsulta);
+                JOptionPane.showMessageDialog(this, "Usuario registrado correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Ocurrió un error durante el registro, intenta de nuevo.");
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Debes llenar todos los campos");
+
+        }
+    }//GEN-LAST:event_BRegistrarActionPerformed
+
+    private void BEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BEliminarActionPerformed
+        try {
+            int id = Integer.parseInt(LID.getText());
+            if (user.conectar(database) && user.eliminar(id)) {
+                cnx.entablar(todos, TConsulta);
+                cleanForm();
+                JOptionPane.showMessageDialog(this, "Usuario eliminado correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Ocurrió un error.");
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Debes seleccionar un usuario de la tabla.");
+
+        }
+    }//GEN-LAST:event_BEliminarActionPerformed
+
+    private void TConsultaMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TConsultaMousePressed
+        DefaultTableModel m = (DefaultTableModel) TConsulta.getModel();
+        int ren = TConsulta.getSelectedRow();
+        if (ren >= 0) {
+            LID.setText(m.getValueAt(ren, 0).toString());
+            TNombre.setText(m.getValueAt(ren, 1).toString());
+            TUsuario.setText(m.getValueAt(ren, 2).toString());
+            CBRol.setSelectedItem(m.getValueAt(ren, 3).toString());
+            CBEstado.setSelectedItem(m.getValueAt(ren, 4).toString());
+
+        }
+
+    }//GEN-LAST:event_TConsultaMousePressed
+
+    private void BActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BActualizarActionPerformed
+        try {
+            int id = Integer.parseInt(LID.getText());
+            String nombre = TNombre.getText();
+            String usuario = TUsuario.getText();
+            String contrasena = new String(TContrasena.getPassword());
+
+            if (nombre.isBlank() || usuario.isBlank()) {
+                JOptionPane.showMessageDialog(this, "Debes llenar todos los campos");
+                return;
+            }
+
+            int rol = CBRol.getSelectedIndex() + 1;
+
+            if (user.conectar(database) && user.actualizar(id, nombre, usuario, contrasena, rol, "activo")) {
+                user.desconectar();
+                cleanForm();
+                cnx.entablar(todos, TConsulta);
+                JOptionPane.showMessageDialog(this, "Usuario actualizado correctamente.");
+            } else {
+                JOptionPane.showMessageDialog(this, "Ocurrió un error durante la actualización, intenta de nuevo.");
+            }
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Debes llenar todos los campos");
+
+        }
+    }//GEN-LAST:event_BActualizarActionPerformed
+
+    public void cleanForm() {
+        LID.setText("Selecciona un usuario");
+        TNombre.setText("");
+        TUsuario.setText("");
+        TContrasena.setText("");
+        CBRol.setSelectedItem("");
+        CBEstado.setSelectedItem("");
+    }
 
     /**
      * @param args the command line arguments
@@ -288,8 +424,13 @@ public class FUsuarios extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BActualizar;
+    private javax.swing.JButton BEliminar;
+    private javax.swing.JButton BRegistrar;
     private javax.swing.JComboBox<String> CBEstado;
     private javax.swing.JComboBox<String> CBRol;
+    private javax.swing.JLabel LID;
+    private javax.swing.JLabel LUser;
     private javax.swing.JPanel PUsuarios;
     private javax.swing.JToolBar TB;
     private javax.swing.JToolBar TB2;
@@ -297,20 +438,18 @@ public class FUsuarios extends javax.swing.JFrame {
     private javax.swing.JPasswordField TContrasena;
     private javax.swing.JTextField TNombre;
     private javax.swing.JTextField TUsuario;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
-    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
     private javax.swing.JLabel jLabel19;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel20;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
