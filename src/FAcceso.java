@@ -165,36 +165,49 @@ public class FAcceso extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void BEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BEntrarActionPerformed
+
         String usuario = TUsuario.getText();
         String contrasena = new String(TContrasena.getPassword());
 
-        String rol = cnx.obtenerDato("SELECT id_rol FROM usuarios WHERE usuario =  '" + usuario + "' AND contrasena = '" + contrasena + "'");
-        // obtener datos del usuario
-        String id_usuario = cnx.obtenerDato("SELECT id_usuario FROM usuarios WHERE usuario = '" + usuario + "' AND contrasena = '" + contrasena + "'");
-        
-        Sesion user_data = new Sesion(usuario, Integer.parseInt(id_usuario), Integer.parseInt(rol));
-        switch (rol) {
-            case "1" -> { // 1. ADMINISTRADOR
-                FAdmin fu = new FAdmin();
-                fu.obtenerSesion(user_data);
-                fu.setVisible(true);
-                this.dispose();
-            }
-            case "2" -> { // 2. VETERINARIO
-                FVeterinario fv = new FVeterinario();
-                fv.obtenerSesion(user_data);
-                fv.setVisible(true);
-                this.dispose();
-            }
-            case "3" -> { // 3. CUIDADOR
-                FAdmin ad = new FAdmin();
-                ad.setVisible(true);
-                this.dispose();
-            }
-            case "" -> {
-                JOptionPane.showMessageDialog(this, "Error al iniciar sesión.");
-            }
+        if (usuario.isBlank() || contrasena.isBlank()) {
+            JOptionPane.showMessageDialog(this, "Debes ingresar tu usuario y contraseña");
+            return;
         }
+
+        try {
+            String rol = cnx.obtenerDato("SELECT id_rol FROM usuarios WHERE usuario =  '" + usuario + "' AND contrasena = '" + contrasena + "' AND estado = 'activo'");
+            // obtener datos del usuario
+            String id_usuario = cnx.obtenerDato("SELECT id_usuario FROM usuarios WHERE usuario = '" + usuario + "' AND contrasena = '" + contrasena + "'");
+
+            Sesion user_data = new Sesion(usuario, Integer.parseInt(id_usuario), Integer.parseInt(rol));
+
+            switch (rol) {
+                case "1" -> { // 1. ADMINISTRADOR
+                    FAdmin fu = new FAdmin();
+                    fu.obtenerSesion(user_data);
+                    fu.setVisible(true);
+                    this.dispose();
+                }
+                case "2" -> { // 2. VETERINARIO
+                    FVeterinario fv = new FVeterinario();
+                    fv.obtenerSesion(user_data);
+                    fv.setVisible(true);
+                    this.dispose();
+                }
+                case "3" -> { // 3. VISITANTE
+                    FVisitante fvi = new FVisitante();
+                    fvi.obtenerSesion(user_data);
+                    fvi.setVisible(true);
+                    this.dispose();
+                }
+                case "" -> {
+                    JOptionPane.showMessageDialog(this, "Error al iniciar sesión.");
+                }
+            }
+        } catch(Exception e) {
+            JOptionPane.showMessageDialog(this, "Inicio de sesión incorrecto, verifica tus credenciales.");
+        }
+
 
     }//GEN-LAST:event_BEntrarActionPerformed
 
