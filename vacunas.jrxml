@@ -1,26 +1,25 @@
 <!-- Created with Jaspersoft Studio version 7.0.0.final using JasperReports Library version 7.0.0-b478feaa9aab4375eba71de77b4ca138ad2f62aa  -->
 <jasperReport name="estadisticas_vacunas" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="098293ef-dcb1-4890-b233-2742294e10ca">
 	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="New Data Adapter"/>
-	<query language="SQL"><![CDATA[SELECT v.id_vacuna, v.nombre_comercial, COUNT(*) AS aplicaciones
-FROM aplicaciones ap
-JOIN lotes l ON ap.id_lote = l.id_lote
-JOIN vacunas v ON l.id_vacuna = v.id_vacuna
-GROUP BY v.id_vacuna, v.nombre_comercial
-ORDER BY v.id_vacuna, aplicaciones, v.nombre_comercial]]></query>
-	<field name="id_vacuna" class="java.lang.Long">
-		<property name="com.jaspersoft.studio.field.name" value="id_vacuna"/>
-		<property name="com.jaspersoft.studio.field.label" value="id_vacuna"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="vacunas"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="vacunas"/>
+	<query language="SQL"><![CDATA[SELECT l.id_laboratorio, l.nombre, COUNT(v.id_vacuna) AS vacunas
+FROM laboratorios l
+LEFT JOIN vacunas v ON v.id_laboratorio = l.id_laboratorio
+GROUP BY l.id_laboratorio, l.nombre
+ORDER BY l.id_laboratorio]]></query>
+	<field name="id_laboratorio" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="id_laboratorio"/>
+		<property name="com.jaspersoft.studio.field.label" value="id_laboratorio"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="laboratorios"/>
 	</field>
-	<field name="nombre_comercial" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nombre_comercial"/>
-		<property name="com.jaspersoft.studio.field.label" value="nombre_comercial"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="vacunas"/>
+	<field name="nombre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="laboratorios"/>
 	</field>
-	<field name="aplicaciones" class="java.lang.Long">
-		<property name="com.jaspersoft.studio.field.name" value="aplicaciones"/>
-		<property name="com.jaspersoft.studio.field.label" value="aplicaciones"/>
+	<field name="vacunas" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="vacunas"/>
+		<property name="com.jaspersoft.studio.field.label" value="vacunas"/>
 	</field>
 	<background splitType="Stretch"/>
 	<title height="79" splitType="Stretch">
@@ -30,7 +29,7 @@ ORDER BY v.id_vacuna, aplicaciones, v.nombre_comercial]]></query>
 	</title>
 	<pageHeader height="47" splitType="Stretch">
 		<element kind="staticText" uuid="77e61052-7732-4bb6-a504-927b4e7dca83" mode="Opaque" x="160" y="10" width="248" height="30" forecolor="#FFFFFF" backcolor="#0A90AB" fontSize="18.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[Aplicaciones por vacuna]]></text>
+			<text><![CDATA[Vacunas por laboratorio]]></text>
 			<box>
 				<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 				<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -45,11 +44,11 @@ ORDER BY v.id_vacuna, aplicaciones, v.nombre_comercial]]></query>
 			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d821f5bf-84f1-4e08-8736-6896230d240a"/>
 		</element>
 		<element kind="staticText" uuid="63b54d9c-b710-4988-b52e-ea0583dc0dd7" mode="Opaque" x="210" y="30" width="170" height="30" forecolor="#FFFFFF" backcolor="#3820BD" fontSize="18.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[Vacuna]]></text>
+			<text><![CDATA[Laboratorio]]></text>
 			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="bfff9577-8394-47d1-9df2-b7b0ed32ec73"/>
 		</element>
 		<element kind="staticText" uuid="f8daefc1-b28f-4b0a-b6d6-9f08fbe16bc4" mode="Opaque" x="408" y="30" width="147" height="30" forecolor="#FFFFFF" backcolor="#3820BD" fontSize="18.0" bold="true" hTextAlign="Center">
-			<text><![CDATA[Aplicaciones]]></text>
+			<text><![CDATA[Vacunas]]></text>
 			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="56f89242-b23b-4284-af29-db12ba6342ac"/>
 		</element>
 	</columnHeader>
@@ -57,15 +56,15 @@ ORDER BY v.id_vacuna, aplicaciones, v.nombre_comercial]]></query>
 		<band height="40" splitType="Stretch">
 			<element kind="rectangle" uuid="21562056-9094-42ae-84d4-11d8197f15e5" x="0" y="34" width="555" height="6" backcolor="#3820BD"/>
 			<element kind="textField" uuid="8ad2459c-8f83-4d45-9707-ad1f3280286e" x="0" y="0" width="180" height="30" hTextAlign="Center">
-				<expression><![CDATA[$F{id_vacuna}]]></expression>
+				<expression><![CDATA[$F{id_laboratorio}]]></expression>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="d821f5bf-84f1-4e08-8736-6896230d240a"/>
 			</element>
 			<element kind="textField" uuid="65e0214d-1ab6-46f0-9db3-42323cdfecb8" x="210" y="0" width="170" height="30" hTextAlign="Center">
-				<expression><![CDATA[$F{nombre_comercial}]]></expression>
+				<expression><![CDATA[$F{nombre}]]></expression>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="bfff9577-8394-47d1-9df2-b7b0ed32ec73"/>
 			</element>
 			<element kind="textField" uuid="b342b905-7bf8-4fc9-9338-cf7355c450ee" x="408" y="0" width="147" height="30" hTextAlign="Center">
-				<expression><![CDATA[$F{aplicaciones}]]></expression>
+				<expression><![CDATA[$F{vacunas}]]></expression>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="56f89242-b23b-4284-af29-db12ba6342ac"/>
 			</element>
 		</band>
@@ -74,9 +73,9 @@ ORDER BY v.id_vacuna, aplicaciones, v.nombre_comercial]]></query>
 		<element kind="chart" chartType="bar" uuid="169fcfb0-6b4e-450d-9835-4a5cf457c211" x="0" y="0" width="555" height="301" evaluationTime="Report">
 			<dataset kind="category">
 				<series>
-					<seriesExpression><![CDATA["Aplicaciones"]]></seriesExpression>
-					<categoryExpression><![CDATA[$F{nombre_comercial}]]></categoryExpression>
-					<valueExpression><![CDATA[$F{aplicaciones}]]></valueExpression>
+					<seriesExpression><![CDATA["Vacunas"]]></seriesExpression>
+					<categoryExpression><![CDATA[$F{nombre}]]></categoryExpression>
+					<valueExpression><![CDATA[$F{vacunas}]]></valueExpression>
 				</series>
 			</dataset>
 			<plot categoryAxisLabelColor="#000000" categoryAxisTickLabelColor="#000000" categoryAxisLineColor="#000000" valueAxisLabelColor="#000000" valueAxisTickLabelColor="#000000" valueAxisLineColor="#000000">
