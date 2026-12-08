@@ -1,9 +1,8 @@
 
-import com.mysql.jdbc.CallableStatement;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.PreparedStatement;
 
 public class UsuarioDAO {
 
@@ -44,7 +43,7 @@ public class UsuarioDAO {
     public boolean insertar(String nombre, String usuario, String contrasena, int idRol, String estado) {
         String sql = "{CALL insertar_usuario(?, ?, ?, ?, ?)}";
 
-        try (CallableStatement cs = (CallableStatement) con.prepareCall(sql)) {
+        try (CallableStatement cs = con.prepareCall(sql)) {
             cs.setString(1, nombre);
             cs.setString(2, usuario);
             cs.setString(3, contrasena);
@@ -61,7 +60,7 @@ public class UsuarioDAO {
     public boolean actualizar(int idUsuario, String nombre, String usuario, String contrasena, int idRol, String estado) {
         String sql = "{CALL actualizar_usuario(?, ?, ?, ?, ?, ?)}";
 
-        try (CallableStatement cs = (CallableStatement) con.prepareCall(sql)) {
+        try (CallableStatement cs = con.prepareCall(sql)) {
             cs.setInt(1, idUsuario);
             cs.setString(2, nombre);
             cs.setString(3, usuario);
@@ -79,7 +78,7 @@ public class UsuarioDAO {
     public boolean eliminar(int id) {
         String sql = "{CALL eliminar_usuario(?)}";
 
-        try (CallableStatement cs = (CallableStatement) con.prepareCall(sql)) {
+        try (CallableStatement cs = con.prepareCall(sql)) {
             cs.setInt(1, id);
             return cs.executeUpdate() > 0;
 

@@ -18,7 +18,7 @@ CREATE TABLE usuarios (
 INSERT INTO roles (nombre_rol) VALUES
     ('Administrador'),
     ('Veterinario'),
-    ('Cuidador');
+    ('Visitante');
 
 INSERT INTO usuarios
     (nombre, usuario, contrasena, id_rol, estado)

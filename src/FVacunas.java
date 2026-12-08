@@ -11,9 +11,9 @@ public class FVacunas extends javax.swing.JFrame {
     Conexion2 cnx;
     String todo = "SELECT * FROM vacunas ORDER BY id_vacuna";
     String laboratorios = "SELECT nombre FROM laboratorios ORDER BY nombre";
-    String rol;
+    int rol;
 
-    public FVacunas(String rol) {
+    public FVacunas(int rol) {
         initComponents();
         setLocationRelativeTo(this);
         this.rol = rol;
@@ -32,9 +32,9 @@ public class FVacunas extends javax.swing.JFrame {
 
     // habilita los botones según el rol del usuario
     private void permisos() {
-        if (rol.equals("veterinario")) {
+        if (rol == 2) {
             BBorrar.setEnabled(false);
-        } else if (rol.equals("visitante")) {
+        } else if (rol == 3) {
             BRegistrar.setEnabled(false);
             BActualizar.setEnabled(false);
             BBorrar.setEnabled(false);
@@ -527,7 +527,7 @@ public class FVacunas extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FVacunas("visitante").setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new FVacunas(3).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

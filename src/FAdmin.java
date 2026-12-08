@@ -1,20 +1,27 @@
 
+import java.awt.Color;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-public class FUsuarios extends javax.swing.JFrame {
+public class FAdmin extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FUsuarios.class.getName());
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FAdmin.class.getName());
 
-    String todos = "SELECT * FROM personal WHERE nombre_rol != 'Administrador'";
+    String todos = "SELECT * FROM personal";
     String roles = "SELECT nombre_rol FROM roles";
+    String filtrar_roles = "SELECT * FROM personal WHERE nombre_rol = '%s'";
+    String agrupar = "SELECT nombre_rol AS Rol, COUNT(*) AS Total\n"
+            + "FROM personal\n"
+            + "GROUP BY nombre_rol;";
 
     String database = "vacunacion_rancho";
 
     Conexion2 cnx = new Conexion2();
     UsuarioDAO user = new UsuarioDAO();
 
-    public FUsuarios() {
+    Sesion usr;
+
+    public FAdmin() {
         initComponents();
         TB.setFloatable(false);
         TB2.setFloatable(false);
@@ -24,14 +31,19 @@ public class FUsuarios extends javax.swing.JFrame {
         if (cnx.conectar("127.0.0.1", database, "root", "") == 1) {
             cnx.entablar(todos, TConsulta);
             cnx.seleccionar(roles, CBRol);
+            cnx.seleccionar("SELECT nombre_rol FROM roles WHERE id_rol != 1", CBRoles);
+            CBRoles.insertItemAt("Todos", 0);
+            CBRoles.setSelectedIndex(0);
+            cnx.entablar(agrupar, TResumen);
         } else {
             JOptionPane.showMessageDialog(this, "No se pudo conectar a la BD.");
             System.exit(0);
         }
     }
-    
-    public void obtenerUsuario(String user) {
-        LUser.setText(user);
+
+    public void obtenerSesion(Sesion user_data) {
+        usr = user_data;
+        LUser.setText(usr.usuario);
     }
 
     /**
@@ -66,7 +78,7 @@ public class FUsuarios extends javax.swing.JFrame {
         jSeparator1 = new javax.swing.JToolBar.Separator();
         jLabel8 = new javax.swing.JLabel();
         jLabel16 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
+        LSalir = new javax.swing.JLabel();
         TB2 = new javax.swing.JToolBar();
         jLabel10 = new javax.swing.JLabel();
         jLabel17 = new javax.swing.JLabel();
@@ -78,6 +90,11 @@ public class FUsuarios extends javax.swing.JFrame {
         BEliminar = new javax.swing.JButton();
         jLabel20 = new javax.swing.JLabel();
         LID = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        CBRoles = new javax.swing.JComboBox<>();
+        jScrollPane5 = new javax.swing.JScrollPane();
+        TResumen = new javax.swing.JTable();
+        jLabel15 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Registrar Usuarios");
@@ -154,8 +171,13 @@ public class FUsuarios extends javax.swing.JFrame {
         jLabel16.setText("    ");
         TB.add(jLabel16);
 
-        jLabel2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/cerrar-sesion.png"))); // NOI18N
-        TB.add(jLabel2);
+        LSalir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/cerrar-sesion.png"))); // NOI18N
+        LSalir.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                LSalirMouseClicked(evt);
+            }
+        });
+        TB.add(LSalir);
 
         TB2.setBackground(new java.awt.Color(102, 51, 0));
         TB2.setRollover(true);
@@ -213,6 +235,27 @@ public class FUsuarios extends javax.swing.JFrame {
         LID.setForeground(new java.awt.Color(102, 102, 102));
         LID.setText("Selecciona un usuario");
 
+        jLabel2.setText("Ver:");
+
+        CBRoles.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        CBRoles.addItemListener(this::CBRolesItemStateChanged);
+
+        TResumen.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane5.setViewportView(TResumen);
+
+        jLabel15.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel15.setText("Resumen de usuarios:");
+
         javax.swing.GroupLayout PUsuariosLayout = new javax.swing.GroupLayout(PUsuarios);
         PUsuarios.setLayout(PUsuariosLayout);
         PUsuariosLayout.setHorizontalGroup(
@@ -221,13 +264,17 @@ public class FUsuarios extends javax.swing.JFrame {
             .addGroup(PUsuariosLayout.createSequentialGroup()
                 .addGap(68, 68, 68)
                 .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 784, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(TB2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(PUsuariosLayout.createSequentialGroup()
-                        .addComponent(TB2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(357, 357, 357)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(CBRoles, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(PUsuariosLayout.createSequentialGroup()
                         .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(PUsuariosLayout.createSequentialGroup()
                                 .addComponent(TNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
@@ -239,16 +286,17 @@ public class FUsuarios extends javax.swing.JFrame {
                                 .addComponent(TUsuario, javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(TContrasena, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(PUsuariosLayout.createSequentialGroup()
-                                .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(CBRol, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addComponent(jLabel15, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jLabel13, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(CBRol, javax.swing.GroupLayout.Alignment.LEADING, 0, 125, Short.MAX_VALUE))
                                 .addGap(28, 28, 28)
                                 .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(CBEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 360, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(25, 25, 25))))
+                        .addGap(52, 52, 52)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 360, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         PUsuariosLayout.setVerticalGroup(
             PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -256,12 +304,14 @@ public class FUsuarios extends javax.swing.JFrame {
                 .addComponent(TB, javax.swing.GroupLayout.PREFERRED_SIZE, 70, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(TB2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel9)
+                    .addComponent(jLabel2)
+                    .addComponent(CBRoles, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(PUsuariosLayout.createSequentialGroup()
-                        .addComponent(jLabel9)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(TNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(PUsuariosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -284,8 +334,13 @@ public class FUsuarios extends javax.swing.JFrame {
                             .addGroup(PUsuariosLayout.createSequentialGroup()
                                 .addComponent(jLabel13)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(CBRol, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(90, Short.MAX_VALUE))
+                                .addComponent(CBRol, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel15))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(16, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -319,6 +374,7 @@ public class FUsuarios extends javax.swing.JFrame {
                 user.desconectar();
                 cleanForm();
                 cnx.entablar(todos, TConsulta);
+                cnx.entablar(agrupar, TResumen);
                 JOptionPane.showMessageDialog(this, "Usuario registrado correctamente.");
             } else {
                 JOptionPane.showMessageDialog(this, "Ocurrió un error durante el registro, intenta de nuevo.");
@@ -334,7 +390,9 @@ public class FUsuarios extends javax.swing.JFrame {
         try {
             int id = Integer.parseInt(LID.getText());
             if (user.conectar(database) && user.eliminar(id)) {
+                user.desconectar();
                 cnx.entablar(todos, TConsulta);
+                cnx.entablar(agrupar, TResumen);
                 cleanForm();
                 JOptionPane.showMessageDialog(this, "Usuario eliminado correctamente.");
             } else {
@@ -358,6 +416,14 @@ public class FUsuarios extends javax.swing.JFrame {
 
         }
 
+        if (TUsuario.getText().equals(usr.usuario)) {
+            BEliminar.setEnabled(false);
+            BEliminar.setForeground(Color.GRAY);
+        } else {
+            BEliminar.setEnabled(true);
+            BEliminar.setForeground(Color.WHITE);
+        }
+
     }//GEN-LAST:event_TConsultaMousePressed
 
     private void BActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BActualizarActionPerformed
@@ -374,10 +440,11 @@ public class FUsuarios extends javax.swing.JFrame {
 
             int rol = CBRol.getSelectedIndex() + 1;
 
-            if (user.conectar(database) && user.actualizar(id, nombre, usuario, contrasena, rol, "activo")) {
+            if (user.conectar(database) && user.actualizar(id, nombre, usuario, contrasena, rol, CBEstado.getSelectedItem().toString())) {
                 user.desconectar();
                 cleanForm();
                 cnx.entablar(todos, TConsulta);
+                cnx.entablar(agrupar, TResumen);
                 JOptionPane.showMessageDialog(this, "Usuario actualizado correctamente.");
             } else {
                 JOptionPane.showMessageDialog(this, "Ocurrió un error durante la actualización, intenta de nuevo.");
@@ -388,6 +455,24 @@ public class FUsuarios extends javax.swing.JFrame {
 
         }
     }//GEN-LAST:event_BActualizarActionPerformed
+
+    private void LSalirMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_LSalirMouseClicked
+        FAcceso fa = new FAcceso();
+        fa.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_LSalirMouseClicked
+
+    private void CBRolesItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_CBRolesItemStateChanged
+        String rol = CBRoles.getSelectedItem().toString();
+        if (rol.equals("Todos")) {
+            cnx.entablar(todos, TConsulta);
+            return;
+        }
+//        String id_rol = cnx.obtenerDato("SELECT id_rol FROM roles WHERE nombre_rol = '"+rol+"'");
+        String sql = String.format(filtrar_roles, rol);
+        cnx.entablar(sql, TConsulta);
+
+    }//GEN-LAST:event_CBRolesItemStateChanged
 
     public void cleanForm() {
         LID.setText("Selecciona un usuario");
@@ -420,7 +505,7 @@ public class FUsuarios extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FUsuarios().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new FAdmin().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -429,7 +514,9 @@ public class FUsuarios extends javax.swing.JFrame {
     private javax.swing.JButton BRegistrar;
     private javax.swing.JComboBox<String> CBEstado;
     private javax.swing.JComboBox<String> CBRol;
+    private javax.swing.JComboBox<String> CBRoles;
     private javax.swing.JLabel LID;
+    private javax.swing.JLabel LSalir;
     private javax.swing.JLabel LUser;
     private javax.swing.JPanel PUsuarios;
     private javax.swing.JToolBar TB;
@@ -437,6 +524,7 @@ public class FUsuarios extends javax.swing.JFrame {
     private javax.swing.JTable TConsulta;
     private javax.swing.JPasswordField TContrasena;
     private javax.swing.JTextField TNombre;
+    private javax.swing.JTable TResumen;
     private javax.swing.JTextField TUsuario;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -444,6 +532,7 @@ public class FUsuarios extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel14;
+    private javax.swing.JLabel jLabel15;
     private javax.swing.JLabel jLabel16;
     private javax.swing.JLabel jLabel17;
     private javax.swing.JLabel jLabel18;
@@ -458,6 +547,7 @@ public class FUsuarios extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane5;
     private javax.swing.JToolBar.Separator jSeparator1;
     // End of variables declaration//GEN-END:variables
 

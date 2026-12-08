@@ -169,20 +169,25 @@ public class FAcceso extends javax.swing.JFrame {
         String contrasena = new String(TContrasena.getPassword());
 
         String rol = cnx.obtenerDato("SELECT id_rol FROM usuarios WHERE usuario =  '" + usuario + "' AND contrasena = '" + contrasena + "'");
+        // obtener datos del usuario
+        String id_usuario = cnx.obtenerDato("SELECT id_usuario FROM usuarios WHERE usuario = '" + usuario + "' AND contrasena = '" + contrasena + "'");
+        
+        Sesion user_data = new Sesion(usuario, Integer.parseInt(id_usuario), Integer.parseInt(rol));
         switch (rol) {
             case "1" -> { // 1. ADMINISTRADOR
-                FUsuarios fu = new FUsuarios();
-                fu.obtenerUsuario(usuario);
+                FAdmin fu = new FAdmin();
+                fu.obtenerSesion(user_data);
                 fu.setVisible(true);
                 this.dispose();
             }
             case "2" -> { // 2. VETERINARIO
-                FUsuarios ad = new FUsuarios();
-                ad.setVisible(true);
+                FVeterinario fv = new FVeterinario();
+                fv.obtenerSesion(user_data);
+                fv.setVisible(true);
                 this.dispose();
             }
             case "3" -> { // 3. CUIDADOR
-                FUsuarios ad = new FUsuarios();
+                FAdmin ad = new FAdmin();
                 ad.setVisible(true);
                 this.dispose();
             }
